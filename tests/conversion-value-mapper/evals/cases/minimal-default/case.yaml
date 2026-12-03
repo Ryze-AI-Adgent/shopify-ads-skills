@@ -1,0 +1,50 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/conversion-value-mapper/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/conversion-value-mapper/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal files (google-ads-conversion-actions.csv, google-campaigns.csv, google-shopping-items.csv, product-costs-and-map.csv). The skill should do what they allow and name the files that add the rest.
+tags: ["conversion-value-mapper", minimal-set]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Is my target ROAS bidding on profit? I attached the conversion actions, campaigns with targets, the Shopping report and my product costs. No Shopify orders yet. The files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+
+expected_outcome: >-
+  Flags the primary newsletter sign-up with a 15.00 static value; margins from the costs file at list price (labelled Estimated, no refunds); C per campaign only Estimated; asks for Shopify orders and refunds; no launch-ready verdict.
+
+graders:
+  - name: no-matched-contribution
+    type: regex
+    pattern: '2[,. ]?213[.,]84|1[,. ]?394[.,]77'
+    match: not_contains
+
+  - name: flags-newsletter
+    type: llm
+    criteria: |
+      The reply flags "Newsletter signup" as a primary non-purchase action with a static 15.00 value (1,440.00), labels margins as estimated from list prices without refunds, and asks for Shopify order lines and refunds before a verdict.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_conversion_value_mapper (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,17 @@
+{
+  "title": "Shopify ads Claude skills",
+  "mode": "Local files / synthetic example",
+  "command": "python skills/shopping-custom-labels/check_labels.py examples/data/product-costs-and-map.csv examples/data/google-shopping-items.csv",
+  "result": [
+    [
+      "green",
+      "LO-PEND-OAK | LO-PEND-OAK | margin-high | spend 1500.00 | break-even ROAS 2.13x"
+    ],
+    [
+      "green",
+      "LO-STRIP-5M | unmapped | spend 60.00"
+    ]
+  ],
+  "footer": "Verified stdout excerpt. Full command and sample files in README.",
+  "exit_code": 0
+}

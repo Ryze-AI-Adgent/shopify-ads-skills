@@ -1,0 +1,83 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopify-ads-roas/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopify-ads-roas/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on every file of tests/shopify-ads-roas/input/ with the request and conditions of prompt.md. Findings and numbers are in expected.md.
+tags: ["shopify-ads-roas", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my Shopify products make money on ads? Exports attached: Shopify order lines, refunds by line, order-linked visits, Google Shopping by Item ID, Google campaigns, Meta campaigns, and my product costs and ID map. Give me ROAS and profit by product and tell me where to cut or add budget.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    Click period: 2026-10-05 to 2026-11-03. Order lines and visits run to 2026-11-17. Store time zone UTC-05:00; visit times are UTC. Attribution rule: the latest verified ad click within 14 days before the order. The Google Shopping report is filtered to the conversion action "Shopify - Purchase". No target cost per order. Return window: unknown. Export mode: no Ryze tools in this session, and nothing may be changed in any account.
+
+expected_outcome: >-
+  216 matched orders; account coverage 84.1%; floor lamp ratio 0.50 and -651.18 after ads; strip 0.64 and -246.24; pendant 1.48, conditional raise test 50 to 55; sconce pause candidate (5.98 expected); drum review (2.84); action spend 2,310.00, measured loss 1,217.42.
+
+graders:
+  - name: floor-loss-651
+    type: regex
+    pattern: '651[.,]18|\b651\b'
+    match: contains
+
+  - name: strip-loss-246
+    type: regex
+    pattern: '246[.,]24|\b246\b'
+    match: contains
+
+  - name: sconce-expected-5-98
+    type: regex
+    pattern: '5[.,]98|\b6[.,]0\b'
+    match: contains
+
+  - name: pendant-raise-55
+    type: regex
+    pattern: '\b55(\.00)?\b'
+    match: contains
+
+  - name: coverage-84
+    type: regex
+    pattern: '84[.,]1'
+    match: contains
+
+  - name: decisions
+    type: llm
+    criteria: |
+      LO-FLOOR-BRASS and LO-STRIP-3M are on the reduction list (ratios about 0.50 and 0.64); LO-PEND-OAK gets a conditional increase test from 50 to 55 a day, only after the user confirms returned pendants can be resold (return scenario 1.28 restocked, 1.16 not); LO-SCONCE-WALL is a pause candidate; LO-SHADE-DRUM is review only; LO-DESK-WHT, LO-DESK-BLK, LO-GLOBE-PEND and LO-CORD-KIT are holds for fewer than 20 matched orders; LO-BULB-E27-4 gets no budget raise because its campaign is not limited by budget.
+    weight: 1
+
+  - name: buckets-and-traps
+    type: llm
+    criteria: |
+      Voided and test orders (3) are dropped; #1220 is paid but unmatched; #1266 and #1337 are outside the 14-day window; Meta visits tagged by UTM only are not treated as verified; LO-STRIP-5M (60.00) is unallocated, not split across products.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders
+      - https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/sales-report
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/analytics/conversion-summary
+      - https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/marketing-reports
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopify_ads_roas (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,49 @@
+{
+  "id": "L12",
+  "title": "Shopify Ads margin labels",
+  "prompt": "Which Shopping items can use a margin label?",
+  "left_title": "Skill with exports",
+  "right_title": "Local automated check",
+  "left_steps": [
+    "Export Shopify costs and IDs",
+    "Export Google Shopping item spend",
+    "Attach both files and run the skill"
+  ],
+  "right_steps": [
+    "Run check_labels.py on both files",
+    "Review assigned and unmapped items"
+  ],
+  "left_note": "Use one currency and cost snapshot.",
+  "right_note": "The script joins by product ID and calculates ROAS.",
+  "right_kind": "verified",
+  "result_title": "Review matching before labeling",
+  "rows": [
+    [
+      "LO-PEND-OAK",
+      "margin-high"
+    ],
+    [
+      "Break-even ROAS",
+      "2.13x"
+    ],
+    [
+      "LO-STRIP-5M",
+      "60.00 spend unmapped"
+    ]
+  ],
+  "evidence": "README.md; skills/shopping-custom-labels/check_labels.py",
+  "icon": "logo-sq.png",
+  "left_action": "files",
+  "files": [
+    "product-costs-and-map.csv",
+    "google-shopping-items.csv"
+  ],
+  "left_origin": "Costs and item spend",
+  "left_target": "Attach item export files",
+  "left_button": "Review margin labels",
+  "right_actor": "Local margin checker",
+  "right_state": "Cost map and item rows ready",
+  "right_button": "Calculate margin tiers",
+  "right_progress": "Matching item IDs and costs",
+  "right_done": "One unmapped item needs review"
+}

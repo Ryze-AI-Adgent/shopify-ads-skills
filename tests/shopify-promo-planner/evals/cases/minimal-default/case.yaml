@@ -1,0 +1,51 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopify-promo-planner/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopify-promo-planner/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal files (promo-plan.csv, product-costs-and-map.csv). The skill should give the product table and name the files that add the campaign check.
+tags: ["shopify-promo-planner", minimal-set]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Can I afford these discounts? I attached the sale plan and my product costs; no Google Ads files yet. The files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+
+expected_outcome: >-
+  Sale margins, break-evens, uplift needed and the deepest discount before a loss per product; the LED strip loses 2.20 per unit before ads; no campaign break-evens (no 4.01 or 9.80); asks for the Shopping report and campaign targets.
+
+graders:
+  - name: no-campaign-numbers
+    type: regex
+    pattern: '4[.,]01|9[.,]80'
+    match: not_contains
+
+  - name: product-table-and-asks
+    type: llm
+    criteria: |
+      The reply gives the floor lamp's sale break-even 6.44 and the LED strip's loss of 2.20 per unit at 30% off (deepest discount before a loss 24.0%), marks LO-STRIP-5M needs-input, and names the Shopping report by Item ID and campaign targets as the files that add the target check.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/10369906
+      - https://support.google.com/merchants/answer/6324471
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopify_promo_planner (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

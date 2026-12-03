@@ -1,0 +1,72 @@
+{
+  "id": "L12",
+  "title": "Shopify Ads margin labels",
+  "prompt": "Which Shopping items can use a margin label?",
+  "left_title": "Skill with exports",
+  "right_title": "Skill + Ryze AI",
+  "left_steps": [
+    "Retrieve product-costs-and-map.csv",
+    "Retrieve google-shopping-items.csv",
+    "Retrieve shopify-line-refunds.csv"
+  ],
+  "right_steps": [
+    "Connect the relevant platform in Ryze",
+    "Supply product mapping, costs and missing refunds",
+    "Ask Claude using the installed skill"
+  ],
+  "left_note": "Use one currency and cost snapshot.",
+  "right_note": "Illustrative connection flow. Sample data. Some inputs are still supplied separately.",
+  "right_kind": "documented",
+  "result_title": "Review matching before labeling",
+  "rows": [
+    [
+      "LO-PEND-OAK",
+      "margin-high"
+    ],
+    [
+      "Break-even ROAS",
+      "2.13x"
+    ],
+    [
+      "LO-STRIP-5M",
+      "60.00 spend unmapped"
+    ]
+  ],
+  "evidence": "README.md; skills/shopping-custom-labels/check_labels.py",
+  "icon": "logo-sq.png",
+  "left_action": "files",
+  "files": [
+    "product-costs-and-map.csv",
+    "google-shopping-items.csv",
+    "shopify-line-refunds.csv"
+  ],
+  "left_origin": "Costs and item spend",
+  "left_target": "Attach item export files",
+  "left_button": "Review margin labels",
+  "right_actor": "Ryze AI · Shopify + Google Ads",
+  "right_state": "Authorized source in sample",
+  "right_button": "Calculate margin tiers",
+  "right_progress": "Reading the sample reports…",
+  "right_done": "Connected example; sample data",
+  "right_platform": "Shopify + Google Ads",
+  "right_connect_button": "Connect store and ads",
+  "right_manual_input": "Supply product mapping, costs and missing refunds",
+  "right_prompt": "Review Shopping results using our product cost map.",
+  "right_result_title": "Margin-label inputs for review",
+  "right_result_rows": [
+    [
+      "Shopping ad results",
+      "Connected"
+    ],
+    [
+      "Shopify orders",
+      "Where available"
+    ],
+    [
+      "Costs and mapping",
+      "User input"
+    ]
+  ],
+  "right_evidence": "README.md; connector/README.md",
+  "left_transfer_mode": "exports"
+}

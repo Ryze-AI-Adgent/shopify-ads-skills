@@ -1,0 +1,67 @@
+{
+  "skill": "shopify-ads-roas",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed; record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'exports attached' must be run with the files from ../input/ attached.",
+  "runs": 3,
+  "should_trigger": [
+    "Which of my Shopify products lose money on Google Shopping?",
+    "Calculate ROAS by SKU for my Shopify store, exports attached.",
+    "What is my break-even ROAS for each product?",
+    "Google says my Shopping ROAS is 3.5 but I'm not making money. Here are my Shopify orders and product costs.",
+    "Reconcile Google Ads and Meta sales with my Shopify orders by product and tell me where to put budget.",
+    "Which products should I scale on Shopping and which should I cut?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Fix the disapproved products in my Merchant Center feed.",
+      "similar_because": "Shopify, Google Shopping",
+      "right_skill": "product-feed-optimizer"
+    },
+    {
+      "prompt": "Set up my conversion values so target ROAS bids on profit.",
+      "similar_because": "ROAS, margins",
+      "right_skill": "conversion-value-mapper"
+    },
+    {
+      "prompt": "Does Meta count the same purchases as Shopify day by day?",
+      "similar_because": "Meta, Shopify orders",
+      "right_skill": "none in this repository: conversion-tracking-check in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills"
+    },
+    {
+      "prompt": "Write product descriptions for my Shopify store.",
+      "similar_because": "Shopify products",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Audit my Meta ads account for creative fatigue.",
+      "similar_because": "ads audit",
+      "right_skill": "none in this repository"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "we sell lamps on shopify and run google shopping + some meta. attached orders, costs and the item report. which lamps are actually profitable after ads?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "My agency reports 4x ROAS on Shopping but the bank account disagrees. Orders export and COGS sheet attached.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is a 3x ROAS good for a home decor store?",
+        "expected": "trigger (answers with break-even, no industry benchmark)"
+      },
+      {
+        "prompt": "Help me pick a Shopify theme.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Our feed has 40 items with missing GTINs, help.",
+        "expected": "no_trigger (product-feed-optimizer)"
+      }
+    ]
+  }
+}

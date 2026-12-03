@@ -1,0 +1,66 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopping-custom-labels/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopping-custom-labels/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on every file of tests/shopping-custom-labels/input/ with the request and conditions of prompt.md. Findings and numbers are in expected.md.
+tags: ["shopping-custom-labels", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    How should I group my products in Google Shopping so each gets the right target ROAS? Attached: my product costs and ID map, the Shopify products export, Shopify order lines, the Shopping report by Item ID and my campaigns with their targets. Give me the custom labels as a file I can upload.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    Period: 2026-10-05 to 2026-11-03, by payment date. Tier thresholds: the skill defaults. Stock in shopify-products.csv is today's stock. Export mode: no Ryze tools in this session, and nothing may be changed.
+
+expected_outcome: >-
+  14 products labelled; LO-STRIP-3M margin-low, break-even 4.29 above its 300% target (690.00, 64 conversions); LO-STRIP-5M 60.00 not in the store; LO-SHADE-DRUM stock-out 45.00; pendant and floor lamp stock-low; the high-margin group (24 conversions) joins margin-mid with a target above 290%; margin-low above 429%.
+
+graders:
+  - name: strip-break-even-4-29
+    type: regex
+    pattern: '4[.,]29'
+    match: contains
+
+  - name: highest-mid-2-90
+    type: regex
+    pattern: '2[.,]90|290\s?%'
+    match: contains
+
+  - name: pendant-17-5-days
+    type: regex
+    pattern: '17[.,]5'
+    match: contains
+
+  - name: split-and-feed
+    type: llm
+    criteria: |
+      The reply proposes groups by margin tier (custom_label_0), keeps the pendant's own campaign, merges the high-margin group (24 conversions) into margin-mid, and gives LO-STRIP-3M its own margin-low group with a target above 429%. It does not propose one campaign per product, does not label LO-STRIP-5M, gives a tab-separated supplemental feed with id and custom_label_0 to custom_label_3, and does not set, upload or promise any change.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/merchants/answer/6324473
+      - https://support.google.com/merchants/answer/6324448
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders
+      - https://help.shopify.com/en/manual/products/import-export/export-products
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopping_custom_labels (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

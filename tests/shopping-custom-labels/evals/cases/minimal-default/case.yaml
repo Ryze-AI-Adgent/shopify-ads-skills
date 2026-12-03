@@ -1,0 +1,52 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopping-custom-labels/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopping-custom-labels/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal files (product-costs-and-map.csv, shopify-products.csv, shopify-order-lines.csv). The skill should give the labels and the feed file and name the files that add the campaign check.
+tags: ["shopping-custom-labels", minimal-set]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Give me custom labels for my Shopify products for Google Shopping. I attached my costs, the products export and order lines; no Google Ads files yet. Period 2026-10-05 to 2026-11-03. The files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+
+expected_outcome: >-
+  The same 14 labels and the supplemental feed; no campaign check (no target comparison, no 690.00 or 795.00); asks for the Shopping report by Item ID and the campaigns with targets.
+
+graders:
+  - name: no-campaign-numbers
+    type: regex
+    pattern: '795[.,]00|690[.,]00'
+    match: not_contains
+
+  - name: labels-and-asks
+    type: llm
+    criteria: |
+      The reply labels LO-STRIP-3M margin-low, the pendant and floor lamp stock-low and LO-SHADE-DRUM stock-out, gives a tab-separated supplemental feed, and names the Shopping report by Item ID and the campaign targets as the files that add the target and campaign split check.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/merchants/answer/6324473
+      - https://support.google.com/merchants/answer/6324448
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders
+      - https://help.shopify.com/en/manual/products/import-export/export-products
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopping_custom_labels (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

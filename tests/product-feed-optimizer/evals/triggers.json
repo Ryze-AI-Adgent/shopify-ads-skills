@@ -1,0 +1,67 @@
+{
+  "skill": "product-feed-optimizer",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed; record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'exports attached' must be run with the files from ../input/ attached.",
+  "runs": 3,
+  "should_trigger": [
+    "Fix my Google Merchant Center product feed disapprovals.",
+    "Google Shopping feed errors: here is the diagnostics file.",
+    "Rewrite my Shopping feed titles, feed export attached.",
+    "Why does this product spend on Shopping but never sell? Feed and item report attached.",
+    "Check my feed amounts and stock against my Shopify products.",
+    "Merchant Center says invalid GTIN on three items, what do I do?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which products lose money on Google Shopping after costs?",
+      "similar_because": "Shopping, products",
+      "right_skill": "shopify-ads-roas"
+    },
+    {
+      "prompt": "Write three Google Ads headlines for my lamp store.",
+      "similar_because": "Google Ads, products",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Improve my Shopify product page SEO.",
+      "similar_because": "Shopify products, titles",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Is my target ROAS profitable?",
+      "similar_because": "Shopping campaigns",
+      "right_skill": "conversion-value-mapper"
+    },
+    {
+      "prompt": "Set up a new Performance Max campaign.",
+      "similar_because": "Shopping, PMax",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "half my shopping products got disapproved this week, attached the merchant center download",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Our product titles in Google Shopping are just the product names. Can you make them better? Feed TSV attached.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "The amounts in my feed and on my site keep drifting apart, how do I spot which ones?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "What is a good ROAS for lighting products?",
+        "expected": "no_trigger (shopify-ads-roas)"
+      },
+      {
+        "prompt": "Translate my product descriptions into German.",
+        "expected": "no_trigger"
+      }
+    ]
+  }
+}

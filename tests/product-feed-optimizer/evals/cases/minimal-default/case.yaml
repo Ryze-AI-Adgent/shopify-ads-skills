@@ -1,0 +1,52 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/product-feed-optimizer/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/product-feed-optimizer/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal files (feed-export.tsv, merchant-center-diagnostics.csv). The skill should do what they allow and name the files that add the rest.
+tags: ["product-feed-optimizer", minimal-set]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Here is my Merchant Center feed export and the diagnostics file. Triage every disapproval and tell me what to fix first. The files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+
+expected_outcome: >-
+  Triage of the 5 disapproved and 2 limited items with causes and fixes; the order is by fix value, not money; says the Shopify export would confirm prices, stock and barcodes and the item report would order the work by spend; GTIN for LO-BULB-E14-2 and LO-ARC-FLOOR stay [needs source] (no Shopify file).
+
+graders:
+  - name: no-invented-gtin
+    type: regex
+    pattern: '0860012300532|0860012300747'
+    match: not_contains
+
+  - name: names-missing-files
+    type: llm
+    criteria: |
+      The reply says the order is by fix value because there is no performance report, names the Shopify products export and the Shopping report by Item ID as the files that would add the price, stock and money checks, and does not invent GTINs.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/merchants/answer/7052112
+      - https://support.google.com/merchants/answer/6324371
+      - https://support.google.com/merchants/answer/6324448
+      - https://support.google.com/merchants/answer/6324461
+      - https://support.google.com/merchants/answer/6324350
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_product_feed_optimizer (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

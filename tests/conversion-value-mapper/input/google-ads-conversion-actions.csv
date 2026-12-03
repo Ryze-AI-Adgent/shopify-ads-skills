@@ -1,0 +1,5 @@
+Conversion action,Action optimization,Category,Source,Count,Value,Default value,Conversions,Conv. value,All conv.
+Shopify - Purchase,Primary action,Purchase,Website (Google & YouTube app),Every,Use different values for each conversion,1.00,235,17165.40,235
+Add to cart,Secondary action,Add to cart,Website (Google & YouTube app),Every,Use the same value for each conversion,10.00,0,0.00,1184
+Begin checkout,Secondary action,Begin checkout,Website (Google & YouTube app),Every,Don't use a value,,0,0.00,512
+Newsletter signup,Primary action,Sign-up,Website,One,Use the same value for each conversion,15.00,96,1440.00,96

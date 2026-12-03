@@ -1,0 +1,67 @@
+{
+  "skill": "shopify-promo-planner",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed; record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'files attached' must be run with the files from ../input/ attached.",
+  "runs": 3,
+  "should_trigger": [
+    "Can I afford 25% off on my Shopify store for the holiday sale?",
+    "What does a 20% discount do to my break-even ROAS? Files attached.",
+    "How deep can my Black Friday discount go before my Google Shopping ads lose money?",
+    "My sale starts next week. Is my target ROAS still right during it?",
+    "How many more units do I need to sell at 30% off to make the same profit?",
+    "Plan the discounts for my December sale so the ads stay profitable."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which of my products lost money on ads last month?",
+      "similar_because": "profit, ROAS, products",
+      "right_skill": "shopify-ads-roas"
+    },
+    {
+      "prompt": "Merchant Center says my sale_price does not match the landing page.",
+      "similar_because": "sale_price",
+      "right_skill": "product-feed-optimizer"
+    },
+    {
+      "prompt": "Should my conversion value be net of tax for target ROAS?",
+      "similar_because": "target ROAS",
+      "right_skill": "conversion-value-mapper"
+    },
+    {
+      "prompt": "Write the email announcing our winter sale.",
+      "similar_because": "sale, Shopify",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Will my Facebook ads budget run out before the end of the month?",
+      "similar_because": "ads, planning",
+      "right_skill": "none in this repository: facebook-ads-budget-pacing in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-facebook-ads-mcp"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "we want to do 30% off led strips for cyber monday, do the numbers work with our shopping campaign",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Max discount I can give on the floor lamp if Google Ads keeps 350% target?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Should I use a seasonality adjustment for a 4-day flash sale, and what does the sale do to my margins?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Group my products by margin with custom labels.",
+        "expected": "no_trigger (shopping-custom-labels)"
+      },
+      {
+        "prompt": "Fix my invalid GTINs.",
+        "expected": "no_trigger (product-feed-optimizer)"
+      }
+    ]
+  }
+}

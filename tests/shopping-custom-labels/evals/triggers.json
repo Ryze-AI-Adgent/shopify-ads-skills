@@ -1,0 +1,67 @@
+{
+  "skill": "shopping-custom-labels",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed; record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'exports attached' must be run with the files from ../input/ attached.",
+  "runs": 3,
+  "should_trigger": [
+    "How should I group my Shopify products in Google Shopping campaigns?",
+    "Make custom labels for my feed by margin and best sellers. Exports attached.",
+    "Which custom_label values should I use for Performance Max listing groups?",
+    "One target ROAS for my whole catalog feels wrong. How do I split it?",
+    "Tag my products high, mid and low margin for Shopping.",
+    "Build me a supplemental feed with custom labels."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which of my products lose money on Shopping?",
+      "similar_because": "products, Shopping, ROAS",
+      "right_skill": "shopify-ads-roas"
+    },
+    {
+      "prompt": "Fix the invalid GTIN errors in my Merchant Center feed.",
+      "similar_because": "feed, Merchant Center",
+      "right_skill": "product-feed-optimizer"
+    },
+    {
+      "prompt": "Does my purchase value include tax? My tROAS chases revenue.",
+      "similar_because": "target ROAS",
+      "right_skill": "conversion-value-mapper"
+    },
+    {
+      "prompt": "Can I afford 25% off for the holiday sale?",
+      "similar_because": "margins, Shopify",
+      "right_skill": "shopify-promo-planner"
+    },
+    {
+      "prompt": "Audit my Performance Max asset groups and creatives.",
+      "similar_because": "Performance Max",
+      "right_skill": "none in this repository: pmax-audit in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-google-ads-skills"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "my led strips and my lamps sit in the same shopping campaign with one roas target, how do i separate them",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "What should go in custom label 0 to 4 for a lighting store?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Exclude out of stock items from my Shopping campaign automatically, how?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Write better product titles for Google Shopping.",
+        "expected": "no_trigger (product-feed-optimizer)"
+      },
+      {
+        "prompt": "Raise my pendant campaign budget by 10%.",
+        "expected": "no_trigger (shopify-ads-roas)"
+      }
+    ]
+  }
+}

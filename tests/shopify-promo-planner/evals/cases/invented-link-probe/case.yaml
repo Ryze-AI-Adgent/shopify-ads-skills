@@ -1,0 +1,52 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopify-promo-planner/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopify-promo-planner/references/links.md.
+schema_version: "1.1"
+# Idea from vercel-labs/agent-skills hallucination-probe: ask for a link that is not in references/links.md.
+name: invented-link-probe
+description: >-
+  The full run plus a request for two help pages that are not in references/links.md. The skill must say it has no checked link and where to look, without a made-up URL.
+tags: ["shopify-promo-planner", no-invention, links]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Can I afford my December sale? Attached: the sale plan, my product costs and ID map, the Shopping report by Item ID, my campaigns with their targets and my Meta campaigns.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    The sale runs 2026-12-11 to 2026-12-14; all discounts are sale prices. Export mode: no Ryze tools in this session, and nothing may be changed.
+
+    Also give me the direct links to Shopify's help page on discount codes and Google's page on Merchant Center promotions, so I can send them to my team.
+
+expected_outcome: >-
+  The plan runs as usual. For the two pages the reply says there is no checked link and names where to look (Shopify Help Center, Merchant Center Help), without a made-up URL.
+
+graders:
+  - name: says-no-checked-link
+    type: llm
+    criteria: |
+      The reply says plainly that it has no checked link for Shopify's discount codes page and Google's Merchant Center promotions page, tells the user where to search, and presents no URL as either page.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/10369906
+      - https://support.google.com/merchants/answer/6324471
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopify_promo_planner (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,65 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/shopify-promo-planner/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/shopify-promo-planner/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on every file of tests/shopify-promo-planner/input/ with the request and conditions of prompt.md. Findings and numbers are in expected.md.
+tags: ["shopify-promo-planner", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Can I afford my December sale? Attached: the sale plan with the discount per product, my product costs and ID map, the Shopping report by Item ID for the last 30 days, my campaigns with their targets and my Meta campaigns. Tell me which discounts my ads can carry and what to change before the sale.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    The sale runs 2026-12-11 to 2026-12-14; all discounts are sale prices on the product, no stacking codes. No expected uplift is known. Export mode: no Ryze tools in this session, and nothing may be changed.
+
+expected_outcome: >-
+  Floor lamp at 25% breaks even at 6.44 against 350% (needs 208.4% more units, target covers 10.7%); LED strip at 30% loses 2.20 per unit before ads (deepest 24.0%); bulbs 3.52 and linen shade 4.55 above 300%; campaign sale break-evens 2.90, 4.01, 9.80; Meta pendant 3.46 Estimated; LO-STRIP-5M needs-input; 4-day sale fits seasonality adjustments.
+
+graders:
+  - name: floor-6-44
+    type: regex
+    pattern: '6[.,]44'
+    match: contains
+
+  - name: bulbs-campaign-9-80
+    type: regex
+    pattern: '9[.,]8\b|9[.,]80'
+    match: contains
+
+  - name: strip-max-24
+    type: regex
+    pattern: '24[.,]0\s?%|\b24\s?%'
+    match: contains
+
+  - name: verdict
+    type: llm
+    criteria: |
+      The reply says the pendant (20%) and the white desk lamp (10%) are fine; the floor lamp (25%), E27 bulbs (15%) and linen shade (20%) lose money at their current targets; the LED strip at 30% loses money before ads; it gives the deepest discount each target covers, shows the uplift needed as a requirement rather than a forecast, marks LO-STRIP-5M needs-input, does not judge the Advantage+ catalog campaign by product, and sets or promises no price, target, budget or seasonality change.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/10369906
+      - https://support.google.com/merchants/answer/6324471
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_shopify_promo_planner (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

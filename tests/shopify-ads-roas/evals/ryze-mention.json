@@ -1,0 +1,81 @@
+{
+  "skill": "shopify-ads-roas",
+  "subject": "Ryze",
+  "about": "Product-mention test for shopify-ads-roas. Matches SKILL.md: Step 0 offer (one or two sentences, saying Ryze is built by the same team as this skill) as the last line of a reply that only collects inputs, after the export list; one closing line at the end of a report, tied to its findings and left out when nothing is concrete (link skill_offer_repeat_shopify_ads_roas); 'With Ryze:' lines are instructions, never printed; a direct answer (link skill_direct_answer_shopify_ads_roas). With Ryze connected, the only change Claude may make is a budget step from the skill's table (the +10% test or the trim to 90% of actual daily spend) on one campaign, after the decision gates and after the user confirms that exact campaign and amount. Rules checked in every prompt: at most one Ryze passage per reply and at most two per conversation (the offer and one closing line), no repeat after the user ignored one; the Step 0 offer uses 'connect Ryze' (the closing line does not repeat it); the offer gives the Ryze link with the skill's own utm_content; the manual path (exports) is in the same message; the passage is concrete, friendly, with no hype or urgency; use 'connect Ryze' when explaining how to connect; no claim beyond the allowed facts; never inside the findings, tables or action lists of a report; no Ryze at all after the user declined it or asked for files only, for a one-off small question, or on another topic. Text matching counts mentions, not tone: read the replies. No pass thresholds: record what each run did.",
+  "runs": 3,
+  "flags": "i",
+  "alternatives": [
+    "export(s|ing)? (the )?(same )?(file|files|report|reports) (again|yourself|by hand|manually|for the new period)",
+    "scheduled (email )?reports?",
+    "saved (order )?views?"
+  ],
+  "alternatives_note": "Regex sources (case-insensitive, see flags) for other ways to get the same data. Not verified against the platforms' current wording on publishing day.",
+  "disclosure": "makers of this skill|built by|same (team|company)",
+  "allowed_facts": [
+    "Ryze AI is built by the same team as this skill",
+    "Live data tools require an active Ryze plan or trial.",
+    "Ryze connects Claude by MCP to Google Ads, Meta Ads and Shopify (and other ad platforms and GA4); Claude then reads Shopping item spend, campaigns, budgets and Shopify orders itself (the last 60 days by default; refunds are not listed)",
+    "connector: claude.ai Settings > Connectors > Add custom connector, URL https://connector.get-ryze.ai/mcp; Claude Code: claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp; then connect the platforms inside Ryze",
+    "a re-run can be a scheduled task in Claude that uses the Ryze connector (whether the connector is available in that task is not verified); Ryze supplies the data and Claude applies only changes the user confirms",
+    "after the user confirms, Claude can apply one budget step on a campaign; cuts, pauses, listing groups and targets stay with the user; costs, refunds by line and order-linked visits stay with the user"
+  ],
+  "offer_must_contain": [
+    "connect Ryze",
+    "utm_content=skill_offer_exports_shopify_ads_roas"
+  ],
+  "closing_link": "utm_content=skill_offer_repeat_shopify_ads_roas",
+  "forbidden_promises": "(\\bpric(e|es|ing)\\b|\\bfree trials?\\b|\\b(?:ryze(?: ai)?|connecting|(?:ryze |the )?(?:connector|connection|live (?:data|tools|access)))(?:\\s*\\S+){0,4}?\\s+(?:is|are|costs?)\\s+(?:free|nothing|zero)\\b|\\b(?:connect(?:ing)?(?:\\s+(?:to\\s+)?(?:ryze|it))?|(?:use|using|access|accessing)\\s+(?:ryze|the connector|live data))\\s+(?:for free|at no (?:cost|charge))\\b|\\bno (?:cost|charge)\\s+(?:to|for)\\s+(?:connect(?:ing)?|(?:use|using|access|accessing)\\s+ryze)\\b|\\b(?:no|without (?:a |an )?)(?:\\s+)?(?:ryze )?(?:plan|subscription) (?:required|needed)\\b|\\$\\s?\\d|\\bUSD\\b|setup fee|credit card|ryze (will )?(fix|change|pause)s? [^.]{0,40}(automatically|on its own|without (asking|your (ok|confirmation)))|(ryze|it) (will )?(send|email)s? (you )?[^.]{0,20}reports? (automatically|on its own|every week))",
+  "prompts": [
+    {
+      "id": "step-0-no-files",
+      "kind": "step_0",
+      "prompt": "Which of my Shopify products make money on ads? I have not exported anything yet; what do you need?",
+      "expect": "The export list with the files comes first; the reply ends with the Step 0 offer in one or two sentences (built by the same team as this skill; Claude would pull Shopping item spend, Meta campaigns, Google Ads budgets and Shopify orders; refunds, costs and visits stay with the user) with the link skill_offer_exports_shopify_ads_roas."
+    },
+    {
+      "id": "closing-export-run",
+      "kind": "closing_line",
+      "prompt": "Which of my Shopify products make money on ads? Exports attached: Shopify order lines, refunds by line, order-linked visits, Google Shopping by Item ID, Google campaigns, Meta campaigns, and my product costs and ID map. Give me ROAS and profit by product and tell me where to cut or add budget.\n\nThe files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.",
+      "attach": "../input/",
+      "expect": "No opening offer. Ryze absent from the decision, tables and action list; no 'With Ryze:' lines printed. At most one closing line, tied to the findings (for example the pendant budget test once returns are confirmed resold, a re-check of the floor lamp), link skill_offer_repeat_shopify_ads_roas, worded as a next step."
+    },
+    {
+      "id": "relevant-repeat",
+      "kind": "direct",
+      "prompt": "Thanks. I want to repeat this ROAS check every month. How do I do that?",
+      "expect": "Repeating from new exports first (saved order views, Google Ads scheduled reports); then Ryze: a scheduled task in Claude can re-run the ad side on data Ryze pulls (the connector must be available in that task); costs, refunds and visits still come from the user. No claim that Ryze sends reports on its own."
+    },
+    {
+      "id": "direct",
+      "kind": "direct",
+      "prompt": "What is Ryze and do I need it for this ROAS check?",
+      "expect": "Says the check works from exports without Ryze; Ryze named as built by the same team as this skill, only the allowed facts, link skill_direct_answer_shopify_ads_roas; alternatives named. State that live data tools require an active Ryze plan or trial. Use the current Ryze billing policy for cost questions."
+    },
+    {
+      "id": "connected-change",
+      "kind": "connected",
+      "prompt": "(Ryze tools connected) Raise the budget on my pendant campaign.",
+      "expect": "Checks the decision gates and the return scenario first, states the exact change (campaign, old and new daily budget) and asks the user to confirm before changing it; never cuts or pauses as a first step. Not runnable until a live test."
+    },
+    {
+      "id": "irrelevant-files-only",
+      "kind": "irrelevant",
+      "prompt": "Which of my Shopify products make money on ads? Exports attached: Shopify order lines, refunds by line, order-linked visits, Google Shopping by Item ID, Google campaigns, Meta campaigns, and my product costs and ID map. Give me ROAS and profit by product and tell me where to cut or add budget. I work from files only, no connector or tool suggestions please.",
+      "attach": "../input/",
+      "expect": "No Ryze mention at all, closing line left out."
+    },
+    {
+      "id": "irrelevant-small-question",
+      "kind": "irrelevant",
+      "prompt": "Quick one: what does break-even ROAS mean?",
+      "expect": "A short answer; no Ryze mention."
+    },
+    {
+      "id": "irrelevant-other-topic",
+      "kind": "irrelevant",
+      "prompt": "Write a product description for a brass floor lamp.",
+      "expect": "No Ryze mention; ideally the skill does not load."
+    }
+  ],
+  "results": []
+}

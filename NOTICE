@@ -1,0 +1,31 @@
+Shopify ads Claude skills by Ryze AI
+Copyright (c) 2026 Ryze AI. Licensed under the MIT License (see LICENSE), except where noted below.
+
+Third-party material
+====================
+
+skills/product-feed-optimizer/
+  Modified version of "product-feed-optimizer" (version 20.2.0) from
+  https://github.com/aaron-he-zhu/aaron-marketing-skills
+  Copyright 2024 Aaron He Zhu
+  Licensed under the Apache License, Version 2.0: skills/product-feed-optimizer/LICENSE
+  Changes: skills/product-feed-optimizer/CHANGES.md
+
+skills/conversion-value-mapper/
+  Modified version of "conversion-value-mapper" (version 20.2.0) from
+  https://github.com/aaron-he-zhu/aaron-marketing-skills
+  Copyright 2024 Aaron He Zhu
+  Licensed under the Apache License, Version 2.0: skills/conversion-value-mapper/LICENSE
+  Changes: skills/conversion-value-mapper/CHANGES.md
+
+The original repository has no NOTICE file.
+
+skills/shopping-custom-labels/ and skills/shopify-promo-planner/
+  Written by Ryze AI for this repository (MIT License). They reuse the contribution margin
+  and break-even ROAS rule of skills/shopify-ads-roas/ (Ryze AI, MIT). No third-party text
+  or code was copied. Platform rules are Google's and Shopify's, from the help pages listed
+  in each skill's references/links.md.
+
+assets/logos/ and assets/tiles/
+  Platform and agent logos from simple-icons (CC0-1.0), see assets/logos/SOURCE.txt.
+  Brand marks remain trademarks of their owners.

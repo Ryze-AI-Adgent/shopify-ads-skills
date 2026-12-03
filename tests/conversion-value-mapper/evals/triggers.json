@@ -1,0 +1,67 @@
+{
+  "skill": "conversion-value-mapper",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed; record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'exports attached' must be run with the files from ../input/ attached.",
+  "runs": 3,
+  "should_trigger": [
+    "Set up my conversion values so target ROAS bids to profit, not revenue.",
+    "Is my 350% target ROAS actually profitable? Exports attached.",
+    "Map my product margins onto the purchase value in Google Ads.",
+    "Which conversion actions should count in my value-based bidding?",
+    "My tROAS campaign hits target but I lose money. Why?",
+    "Translate my revenue ROAS target into a profit target."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which of my products lose money on Shopping?",
+      "similar_because": "ROAS, profit",
+      "right_skill": "shopify-ads-roas"
+    },
+    {
+      "prompt": "Does my Google Ads tag count each order once?",
+      "similar_because": "conversions",
+      "right_skill": "none in this repository: conversion-tracking-check in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills"
+    },
+    {
+      "prompt": "Fix the mismatched value disapprovals in my feed.",
+      "similar_because": "Shopping",
+      "right_skill": "product-feed-optimizer"
+    },
+    {
+      "prompt": "Explain the difference between Maximize conversions and Maximize clicks.",
+      "similar_because": "bidding",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Set up GA4 ecommerce tracking on Shopify.",
+      "similar_because": "conversions, Shopify",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "our google ads purchase value looks higher than shopify revenue and tROAS keeps chasing it. attached conversion actions and orders",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "We have very different margins on lamps and bulbs. How should the conversion value reflect that?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is newsletter signup ok as a primary conversion in a store?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Make me a weekly Google Ads report.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "My Merchant Center shows invalid GTIN.",
+        "expected": "no_trigger (product-feed-optimizer)"
+      }
+    ]
+  }
+}

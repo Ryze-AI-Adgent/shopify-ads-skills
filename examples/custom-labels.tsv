@@ -1,0 +1,15 @@
+id	custom_label_0	custom_label_1	custom_label_2	custom_label_3
+LO-PEND-OAK	margin-high	sales-top	stock-low	price-100-plus
+LO-FLOOR-BRASS	margin-mid	sales-top	stock-low	price-100-plus
+LO-DESK-WHT	margin-high	sales-top	stock-ok	price-30-99
+LO-DESK-BLK	margin-high	sales-steady	stock-ok	price-30-99
+LO-SCONCE-WALL	margin-high	sales-slow	stock-ok	price-100-plus
+LO-GLOBE-PEND	margin-high	sales-slow	stock-ok	price-100-plus
+LO-ARC-FLOOR	margin-high	sales-slow	stock-ok	price-100-plus
+LO-KIDS-MOON	margin-high	sales-steady	stock-ok	price-30-99
+LO-BULB-E27-4	margin-mid	sales-top	stock-ok	price-under-30
+LO-BULB-E14-2	margin-mid	sales-steady	stock-ok	price-under-30
+LO-STRIP-3M	margin-low	sales-top	stock-ok	price-30-99
+LO-SHADE-LINEN	margin-mid	sales-top	stock-ok	price-30-99
+LO-SHADE-DRUM	margin-high	sales-slow	stock-out	price-30-99
+LO-CORD-KIT	margin-high	sales-steady	stock-ok	price-under-30

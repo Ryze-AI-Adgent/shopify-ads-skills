@@ -1,0 +1,22 @@
+{
+  "name": "shopify-ads-skills",
+  "description": "Shopify ads Claude skills for product ROAS, Google Shopping feeds, conversion values, custom labels, and sale discounts. Use exports or connect Ryze AI.",
+  "owner": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=plugin_marketplace_owner"
+  },
+  "plugins": [
+    {
+      "name": "shopify-ads",
+      "source": "./",
+      "version": "1.2.1",
+      "description": "Shopify ads Claude skills for product ROAS, Google Shopping feeds, conversion values, custom labels, and sale discounts. Connect Ryze AI to pull live ad and store data."
+    },
+    {
+      "name": "ryze-connector",
+      "source": "./connector",
+      "version": "1.2.1",
+      "description": "Connect Claude Code to Ryze AI for live Google Ads, Meta Ads, and Shopify data. Available tools depend on the accounts you connect."
+    }
+  ]
+}

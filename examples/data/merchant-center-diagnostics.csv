@@ -1,0 +1,8 @@
+Item ID,Status,Issue,Attribute,First detected
+LO-ARC-FLOOR,Disapproved,Invalid value [gtin],gtin,2026-09-14
+LO-KIDS-MOON,Disapproved,Promotional overlay on image [image_link],image_link,2026-10-01
+LO-BULB-E14-2,Disapproved,Missing value [gtin],gtin,2026-10-02
+LO-SHADE-DRUM,Disapproved,Mismatched value (page crawl) [availability],availability,2026-10-20
+LO-GLOBE-PEND,Disapproved,Mismatched value (page crawl) [price],price,2026-10-28
+LO-CORD-KIT,Limited,Excessive capitalization [title],title,2026-10-09
+LO-DESK-BLK,Limited,Duplicate value [gtin],gtin,2026-10-11

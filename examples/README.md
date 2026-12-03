@@ -1,0 +1,14 @@
+# Examples
+
+All data here is synthetic: Lumen & Oak, an invented online lighting shop on Shopify, USD, no real store or ad account. Clicks 2026-10-05 to 2026-11-03; orders and visits to 2026-11-17.
+
+| Skill | Request | Sample exports | Answer |
+|---|---|---|---|
+| `shopify-ads-roas` | "Which of my Shopify products make money on ads? … Give me ROAS and profit by product and tell me where to cut or add budget." ([full prompt](../tests/shopify-ads-roas/prompt.md)) | [order lines](data/shopify-order-lines.csv), [refunds by line](data/shopify-line-refunds.csv), [order-linked visits](data/order-visits.csv), [Google Shopping by Item ID](data/google-shopping-items.csv), [Google campaigns](data/google-campaigns.csv), [Meta campaigns](data/meta-campaigns.csv), [costs and ID map](data/product-costs-and-map.csv) | [real-run.md](real-run.md) |
+| `product-feed-optimizer` | "Triage every disapproval, check `price` and stock against Shopify and tell me what to fix first." ([full prompt](../tests/product-feed-optimizer/prompt.md)) | [feed](data/feed-export.tsv), [Merchant Center diagnostics](data/merchant-center-diagnostics.csv), [Shopify products](data/shopify-products.csv), [Google Shopping by Item ID](data/google-shopping-items.csv) | [real-run-feed.md](real-run-feed.md) |
+| `conversion-value-mapper` | "Is my target ROAS bidding on real profit? … Tell me what value each conversion should send." ([full prompt](../tests/conversion-value-mapper/prompt.md)) | [conversion actions](data/google-ads-conversion-actions.csv) plus the order, refund, visit, Shopping, campaign, Meta and cost files above | [real-run-values.md](real-run-values.md) |
+| `shopping-custom-labels` | "How should I group my products in Google Shopping so each gets the right target ROAS? … Give me the custom labels as a file I can upload." ([full prompt](../tests/shopping-custom-labels/prompt.md)) | [costs and ID map](data/product-costs-and-map.csv), [Shopify products](data/shopify-products.csv), [order lines](data/shopify-order-lines.csv), [Google Shopping by Item ID](data/google-shopping-items.csv), [Google campaigns](data/google-campaigns.csv) | [real-run-labels.md](real-run-labels.md) |
+| `shopify-promo-planner` | "Can I afford my December sale? … Tell me which discounts my ads can carry and what to change before the sale." ([full prompt](../tests/shopify-promo-planner/prompt.md)) | [discounts and dates](data/promo-plan.csv), [costs and ID map](data/product-costs-and-map.csv), [Google Shopping by Item ID](data/google-shopping-items.csv), [Google campaigns](data/google-campaigns.csv), [Meta campaigns](data/meta-campaigns.csv) | [real-run-promo.md](real-run-promo.md) |
+
+
+The reports are from local runs of all five skills on December 1, 2026. Codex followed the skill and prompt for each run, using Python for arithmetic. See the run notes in each report. The label run also produced [custom-labels.tsv](custom-labels.tsv).

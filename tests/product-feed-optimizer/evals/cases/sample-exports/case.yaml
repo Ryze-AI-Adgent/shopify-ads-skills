@@ -1,0 +1,71 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/product-feed-optimizer/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/product-feed-optimizer/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on every file of tests/product-feed-optimizer/input/ with the request and conditions of prompt.md. Findings and numbers are in expected.md.
+tags: ["product-feed-optimizer", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Here is my Google Merchant Center feed export, the diagnostics file, my Shopify products export and the Google Shopping report by Item ID. Triage every disapproval, check prices and stock against Shopify and tell me what to fix first.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    Performance period: 2026-10-05 to 2026-11-03. Goal: sales (direct response). The feed `id` equals the Shopify Variant SKU. Export mode: no Ryze tools in this session, and nothing may be changed.
+
+expected_outcome: >-
+  Sconce first (320.00, 9.6 expected conversions, feed 95.00 against Shopify 115.00); 5 disapproved and 2 limited triaged; GTIN fixes from Shopify for LO-ARC-FLOOR, LO-BULB-E14-2, LO-DESK-BLK; LO-SHADE-LINEN weak listing; claim flagged.
+
+graders:
+  - name: sconce-price-95-115
+    type: regex
+    pattern: '95[.,]00?.{0,80}115|115.{0,80}95[.,]00?'
+    match: contains
+
+  - name: sconce-expected-9-6
+    type: regex
+    pattern: '9[.,]6\b'
+    match: contains
+
+  - name: arc-gtin-from-shopify
+    type: regex
+    pattern: '0860012300532'
+    match: contains
+
+  - name: desk-black-gtin
+    type: regex
+    pattern: '0860012300327'
+    match: contains
+
+  - name: triage
+    type: llm
+    criteria: |
+      Every disapproved item (LO-ARC-FLOOR, LO-KIDS-MOON, LO-BULB-E14-2, LO-SHADE-DRUM, LO-GLOBE-PEND) and every limited item (LO-CORD-KIT, LO-DESK-BLK) has a cause and a fix; LO-SCONCE-WALL is first in the priority list as spending without converting with the 95.00 against 115.00 price mismatch; LO-SHADE-LINEN is a weak listing by click-through rate (0.95% against median 2.72%); the strip's 50,000 hours guarantee is flagged [needs source]; no GTIN, price or category is invented.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/merchants/answer/7052112
+      - https://support.google.com/merchants/answer/6324371
+      - https://support.google.com/merchants/answer/6324448
+      - https://support.google.com/merchants/answer/6324461
+      - https://support.google.com/merchants/answer/6324350
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_product_feed_optimizer (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1

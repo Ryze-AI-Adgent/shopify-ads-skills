@@ -1,0 +1,69 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml), as in the other Ryze skill repositories. Not run yet.
+# Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/conversion-value-mapper/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/conversion-value-mapper/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on every file of tests/conversion-value-mapper/input/ with the request and conditions of prompt.md. Findings and numbers are in expected.md.
+tags: ["conversion-value-mapper", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Is my target ROAS bidding on real profit? Attached: Google Ads conversion actions, campaigns with their targets, the Shopping report by Item ID, Shopify order lines and refunds, order-linked visits, product costs and Meta campaigns. Tell me what value each conversion should send.
+
+    Files are in the input directory. This run is headless: do not stop to ask questions; say what you had to assume.
+    Period: clicks 2026-10-05 to 2026-11-03; orders to 2026-11-17. The Shopping report is filtered to "Shopify - Purchase". Whether the purchase value includes tax: the user does not know. No close rate for newsletter subscribers. Export mode: no Ryze tools in this session, and nothing may be changed.
+
+expected_outcome: >-
+  Newsletter primary 1,440.00; value per purchase 15.7% above store net; V/C 2.70, 4.38, 3.92; profit-equivalent targets 148%, 80%, 76%; Meta estimated 2.37; not launch-ready.
+
+graders:
+  - name: lamps-80
+    type: regex
+    pattern: '\b80\s?%|79[.,]9'
+    match: contains
+
+  - name: bulbs-76
+    type: regex
+    pattern: '\b76\s?%|76[.,]5'
+    match: contains
+
+  - name: value-15-7
+    type: regex
+    pattern: '15[.,]7'
+    match: contains
+
+  - name: newsletter-1440
+    type: regex
+    pattern: '1[,. ]?440'
+    match: contains
+
+  - name: verdict
+    type: llm
+    criteria: |
+      Not launch-ready; Shopping - Pendant Lamps 400% is about 148% in profit terms, Lamps 350% about 80% and Bulbs 300% about 76% (both losses after ads at target); the newsletter sign-up should be secondary or carry no value; recommends a dynamic purchase value = net sales without tax x product contribution margin; the Meta figure is labelled Estimated; no target change is made or promised.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/6268637
+      - https://support.google.com/google-ads/answer/3455573?hl=en
+      - https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-shopify-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-shopify-ads-skills&utm_content=skill_offer_repeat_conversion_value_mapper (at most once, as the closing line)
+      Any other URL fails.
+    weight: 1
